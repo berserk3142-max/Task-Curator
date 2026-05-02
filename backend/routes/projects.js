@@ -169,4 +169,27 @@ router.patch('/:id/members/:uid/role', async (req, res) => {
   }
 });
 
+// DELETE /api/projects/:id/members/:uid — remove member (admin only)
+router.delete('/:id/members/:uid', async (req, res) => {
+  try {
+    if (!(await requireAdmin(req.params.id, req.user.id, res))) return;
+
+    // Prevent admin from removing themselves
+    if (req.params.uid === req.user.id)
+      return res.status(400).json({ error: 'You cannot remove yourself from the project' });
+
+    const result = await db.query(
+      'DELETE FROM project_members WHERE project_id = $1 AND user_id = $2',
+      [req.params.id, req.params.uid]
+    );
+    if (result.rowCount === 0)
+      return res.status(404).json({ error: 'Member not found in this project' });
+
+    res.json({ message: 'Member removed' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
 module.exports = router;

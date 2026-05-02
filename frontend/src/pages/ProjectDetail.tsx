@@ -159,12 +159,30 @@ export default function ProjectDetail() {
                   .toUpperCase()
                   .slice(0, 2);
                 return (
-                  <div
-                    key={m.id}
-                    className="w-7 h-7 bg-accent text-primary flex items-center justify-center text-[9px] font-bold border border-card"
-                    title={`${m.name} (${m.role})`}
-                  >
-                    {initials}
+                  <div key={m.id} className="relative group/member">
+                    <div
+                      className="w-7 h-7 bg-accent text-primary flex items-center justify-center text-[9px] font-bold border border-card"
+                      title={`${m.name} (${m.role})`}
+                    >
+                      {initials}
+                    </div>
+                    {isAdmin && m.id !== user?.id && (
+                      <button
+                        onClick={async () => {
+                          if (!window.confirm(`Remove ${m.name} from this project?`)) return;
+                          try {
+                            await api.delete(`/api/projects/${id}/members/${m.id}`);
+                            load();
+                          } catch (err) {
+                            console.error('Failed to remove member', err);
+                          }
+                        }}
+                        className="absolute -top-1 -right-1 w-4 h-4 bg-destructive text-white rounded-full items-center justify-center text-[8px] hidden group-hover/member:flex z-10"
+                        title={`Remove ${m.name}`}
+                      >
+                        ×
+                      </button>
+                    )}
                   </div>
                 );
               })}
@@ -177,8 +195,8 @@ export default function ProjectDetail() {
           </div>
         </div>
 
-        {isAdmin && (
-          <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2">
+          {isAdmin && (
             <button
               onClick={() => setShowInvite(true)}
               className="border border-border text-muted-foreground px-3 py-2 font-sans text-xs font-semibold hover:bg-accent transition-colors tracking-wide flex items-center gap-1.5"
@@ -186,15 +204,15 @@ export default function ProjectDetail() {
               <span className="material-symbols-outlined text-[16px]">person_add</span>
               Invite
             </button>
-            <button
-              onClick={() => setShowAddTask(true)}
-              className="border border-primary text-primary px-3 py-2 font-sans text-xs font-semibold hover:bg-primary hover:text-primary-foreground transition-colors tracking-wide flex items-center gap-1.5"
-            >
-              <span className="material-symbols-outlined text-[16px]">add</span>
-              Log Task
-            </button>
-          </div>
-        )}
+          )}
+          <button
+            onClick={() => setShowAddTask(true)}
+            className="border border-primary text-primary px-3 py-2 font-sans text-xs font-semibold hover:bg-primary hover:text-primary-foreground transition-colors tracking-wide flex items-center gap-1.5"
+          >
+            <span className="material-symbols-outlined text-[16px]">add</span>
+            Log Task
+          </button>
+        </div>
       </div>
 
       {/* ═══ Kanban Board ═══ */}

@@ -25,6 +25,15 @@ interface DashboardData {
     project_name: string;
     project_id: string;
   }>;
+  tasksPerUser: Array<{
+    id: string;
+    name: string;
+    email: string;
+    total_tasks: number;
+    completed: number;
+    in_progress: number;
+    todo: number;
+  }>;
 }
 
 export default function Dashboard() {
@@ -48,7 +57,7 @@ export default function Dashboard() {
 
   if (!data) return null;
 
-  const { totalTasks, completed, overdue, byStatus, overdueTasks, myTasks } = data;
+  const { totalTasks, completed, overdue, byStatus, overdueTasks, myTasks, tasksPerUser } = data;
   const now = new Date();
   const editionDate = now.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 
@@ -148,6 +157,54 @@ export default function Dashboard() {
           </div>
         </div>
       </div>
+
+      {/* ═══ Tasks Per User ═══ */}
+      {tasksPerUser && tasksPerUser.length > 0 && (
+        <div className="px-6 md:px-12 py-8 hairline-b bg-card">
+          <div className="max-w-4xl">
+            <div className="flex justify-between items-end mb-6 border-b-2 border-primary pb-3">
+              <h3 className="font-serif text-2xl md:text-3xl text-primary">Workload Distribution</h3>
+              <span className="label-caps text-muted-foreground">{tasksPerUser.length} contributors</span>
+            </div>
+            <div className="flex flex-col">
+              {/* Header */}
+              <div className="hidden md:grid grid-cols-12 gap-2 py-2 px-2 label-caps text-[10px] text-muted-foreground">
+                <span className="col-span-4">Contributor</span>
+                <span className="col-span-2 text-center">Total</span>
+                <span className="col-span-2 text-center">To Do</span>
+                <span className="col-span-2 text-center">In Progress</span>
+                <span className="col-span-2 text-center">Done</span>
+              </div>
+              {/* Rows */}
+              {tasksPerUser.map((u) => (
+                <div key={u.id} className="grid grid-cols-2 md:grid-cols-12 gap-2 py-3 px-2 hairline-b hover:bg-background transition-colors items-center">
+                  <div className="col-span-2 md:col-span-4 flex items-center gap-3">
+                    <div className="w-8 h-8 bg-accent text-primary flex items-center justify-center text-[10px] font-bold border border-border flex-shrink-0">
+                      {u.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="font-serif text-sm text-primary truncate">{u.name}</div>
+                      <div className="text-[10px] text-muted-foreground truncate">{u.email}</div>
+                    </div>
+                  </div>
+                  <div className="hidden md:flex md:col-span-2 justify-center">
+                    <span className="font-serif text-lg text-primary font-semibold">{u.total_tasks}</span>
+                  </div>
+                  <div className="hidden md:flex md:col-span-2 justify-center">
+                    <span className="text-xs text-muted-foreground bg-accent px-2 py-0.5 border border-border">{u.todo}</span>
+                  </div>
+                  <div className="hidden md:flex md:col-span-2 justify-center">
+                    <span className="text-xs text-secondary bg-secondary/5 px-2 py-0.5 border border-secondary/30">{u.in_progress}</span>
+                  </div>
+                  <div className="hidden md:flex md:col-span-2 justify-center">
+                    <span className="text-xs text-primary bg-primary/5 px-2 py-0.5 border border-primary/20">{u.completed}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ═══ Activity Ledger ═══ */}
       <div className="flex-1 px-6 md:px-12 py-8 bg-card">

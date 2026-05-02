@@ -47,7 +47,22 @@ router.get('/', async (req, res) => {
       [uid]
     );
 
-    res.json({ totalTasks, completed, overdue, byStatus, overdueTasks, myTasks });
+    // Tasks per user (across all user's projects)
+    const { rows: tasksPerUser } = await db.query(
+      `SELECT u.id, u.name, u.email,
+              COUNT(t.id)::int AS total_tasks,
+              COUNT(CASE WHEN t.status = 'done' THEN 1 END)::int AS completed,
+              COUNT(CASE WHEN t.status = 'in_progress' THEN 1 END)::int AS in_progress,
+              COUNT(CASE WHEN t.status = 'todo' THEN 1 END)::int AS todo
+       FROM tasks t
+       JOIN project_members pm ON pm.project_id = t.project_id AND pm.user_id = $1
+       JOIN users u ON u.id = t.assigned_to
+       GROUP BY u.id, u.name, u.email
+       ORDER BY total_tasks DESC`,
+      [uid]
+    );
+
+    res.json({ totalTasks, completed, overdue, byStatus, overdueTasks, myTasks, tasksPerUser });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Server error' });

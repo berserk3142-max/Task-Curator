@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS users (
   name          VARCHAR(100) NOT NULL,
   email         VARCHAR(255) UNIQUE NOT NULL,
   password_hash TEXT NOT NULL,
+  avatar_color  VARCHAR(7) DEFAULT '#944934',
   created_at    TIMESTAMP DEFAULT NOW()
 );
 
@@ -59,7 +60,45 @@ CREATE TABLE IF NOT EXISTS tasks (
   created_at  TIMESTAMP DEFAULT NOW()
 );
 
+-- Task comments
+CREATE TABLE IF NOT EXISTS task_comments (
+  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  task_id    UUID NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+  user_id    UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  content    TEXT NOT NULL,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+-- Activity log
+CREATE TABLE IF NOT EXISTS activity_log (
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  project_id  UUID NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  user_id     UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  action      VARCHAR(50) NOT NULL,
+  description TEXT NOT NULL,
+  metadata    JSONB DEFAULT '{}',
+  created_at  TIMESTAMP DEFAULT NOW()
+);
+
+-- Task labels (per project)
+CREATE TABLE IF NOT EXISTS task_labels (
+  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  project_id UUID NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  name       VARCHAR(30) NOT NULL,
+  color      VARCHAR(7) NOT NULL DEFAULT '#944934'
+);
+
+-- Bridge: which labels are on which tasks
+CREATE TABLE IF NOT EXISTS task_label_assignments (
+  task_id  UUID NOT NULL REFERENCES tasks(id)       ON DELETE CASCADE,
+  label_id UUID NOT NULL REFERENCES task_labels(id)  ON DELETE CASCADE,
+  PRIMARY KEY (task_id, label_id)
+);
+
 -- Speed up common queries
 CREATE INDEX IF NOT EXISTS idx_tasks_project    ON tasks(project_id);
 CREATE INDEX IF NOT EXISTS idx_tasks_assigned   ON tasks(assigned_to);
 CREATE INDEX IF NOT EXISTS idx_members_user     ON project_members(user_id);
+CREATE INDEX IF NOT EXISTS idx_comments_task    ON task_comments(task_id);
+CREATE INDEX IF NOT EXISTS idx_activity_project ON activity_log(project_id);
+CREATE INDEX IF NOT EXISTS idx_labels_project   ON task_labels(project_id);

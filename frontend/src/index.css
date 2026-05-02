@@ -1,0 +1,183 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ─── Editorial Design System ─── */
+@theme inline {
+    /* Typography families */
+    --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-heading: 'Newsreader', Georgia, serif;
+
+    /* Color tokens mapped to shadcn variables */
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* ─── Light Theme: Warm Parchment Editorial ─── */
+:root {
+    --background: #fbf9f4;
+    --foreground: #1b1c19;
+    --card: #ffffff;
+    --card-foreground: #1b1c19;
+    --popover: #ffffff;
+    --popover-foreground: #1b1c19;
+    --primary: #06150e;
+    --primary-foreground: #ffffff;
+    --secondary: #944934;
+    --secondary-foreground: #ffffff;
+    --muted: #f0eee9;
+    --muted-foreground: #434844;
+    --accent: #eae8e3;
+    --accent-foreground: #1b1c19;
+    --destructive: #ba1a1a;
+    --border: #c3c8c2;
+    --input: #c3c8c2;
+    --ring: #06150e;
+    --chart-1: #06150e;
+    --chart-2: #944934;
+    --chart-3: #526258;
+    --chart-4: #737874;
+    --chart-5: #c3c8c2;
+    --radius: 0.125rem;
+    --sidebar: #fdfcfb;
+    --sidebar-foreground: #1b1c19;
+    --sidebar-primary: #06150e;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #f0eee9;
+    --sidebar-accent-foreground: #1b1c19;
+    --sidebar-border: #c3c8c2;
+    --sidebar-ring: #06150e;
+}
+
+/* ─── Dark Theme: Archival Night ─── */
+.dark {
+    --background: #121210;
+    --foreground: #e4e2dd;
+    --card: #1b1c19;
+    --card-foreground: #e4e2dd;
+    --popover: #1b1c19;
+    --popover-foreground: #e4e2dd;
+    --primary: #b9cbbf;
+    --primary-foreground: #06150e;
+    --secondary: #ffb5a1;
+    --secondary-foreground: #3b0800;
+    --muted: #2a2b28;
+    --muted-foreground: #a0a4a0;
+    --accent: #2a2b28;
+    --accent-foreground: #e4e2dd;
+    --destructive: #ffb4ab;
+    --border: #434844;
+    --input: #434844;
+    --ring: #b9cbbf;
+    --chart-1: #b9cbbf;
+    --chart-2: #ffb5a1;
+    --chart-3: #819287;
+    --chart-4: #a0a4a0;
+    --chart-5: #434844;
+    --sidebar: #161614;
+    --sidebar-foreground: #e4e2dd;
+    --sidebar-primary: #b9cbbf;
+    --sidebar-primary-foreground: #06150e;
+    --sidebar-accent: #2a2b28;
+    --sidebar-accent-foreground: #e4e2dd;
+    --sidebar-border: #434844;
+    --sidebar-ring: #b9cbbf;
+}
+
+/* ─── Base Layer ─── */
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+    body {
+        @apply bg-background text-foreground font-sans antialiased;
+    }
+    html {
+        @apply scroll-smooth;
+    }
+}
+
+/* ─── Parchment paper texture overlay ─── */
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+/* ─── Custom scrollbar for editorial feel ─── */
+::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+::-webkit-scrollbar-track {
+    background: var(--muted);
+}
+::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--muted-foreground);
+}
+
+/* ─── Utility: Hairline borders ─── */
+.hairline-b { border-bottom: 0.5px solid var(--border); }
+.hairline-t { border-top: 0.5px solid var(--border); }
+.hairline-r { border-right: 0.5px solid var(--border); }
+.hairline-l { border-left: 0.5px solid var(--border); }
+
+/* ─── Editorial label style ─── */
+.label-caps {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    line-height: 1.2;
+}
